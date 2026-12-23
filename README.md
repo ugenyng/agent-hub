@@ -175,6 +175,10 @@ Set `AGENT_HUB_DATA_DIR=/some/folder` to keep experiments away from your real da
 | `scripts` | Icons, screenshots, banner, packaging |
 | `test` | Unit and window tests |
 
+## History
+
+Agent Hub has been in development since July 2026. The public repository starts from a clean copy made in December 2026, so earlier commits are not here.
+
 ## License
 
 [MIT](LICENSE) © 2026 [Yevhenii Zubov](https://lucianforseti.vercel.app). Icons and other third-party parts are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
