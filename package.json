@@ -1,0 +1,35 @@
+{
+  "name": "agent-hub",
+  "productName": "Agent Hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A macOS control panel for the AI agents, services and scripts you run yourself.",
+  "main": "src/main/main.js",
+  "author": "Yevhenii Zubov (https://lucianforseti.vercel.app)",
+  "homepage": "https://lucianforseti.vercel.app",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ugenyng/agent-hub.git"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "start": "electron .",
+    "demo": "electron . --demo",
+    "test": "node --test test/unit/*.test.js",
+    "test:e2e": "node --test --test-concurrency=3 test/e2e/*.test.js",
+    "icons": "electron scripts/make-icons.js",
+    "screenshots": "node scripts/screenshots.js",
+    "pack": "node scripts/package.js",
+    "smoke": "node scripts/smoke.js",
+    "dist": "node scripts/package.js --dmg"
+  },
+  "devDependencies": {
+    "@electron/asar": "^4.3.4",
+    "@electron/fuses": "^2.1.3",
+    "electron": "^45.8.2",
+    "playwright-core": "^1.66.1"
+  }
+}

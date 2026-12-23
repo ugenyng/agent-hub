@@ -1,0 +1,150 @@
+{
+  "groups": [
+    {
+      "title": "Research",
+      "agents": [
+        {
+          "id": "news-scout",
+          "name": "News Scout",
+          "emoji": "🛰",
+          "subtitle": "Collects articles from RSS feeds",
+          "type": "service",
+          "launchLabel": "com.example.news-scout",
+          "port": 4100,
+          "url": "http://localhost:4100",
+          "folder": "~/agents/news-scout",
+          "log": "~/agents/news-scout/logs/out.log",
+          "autoheal": true,
+          "metricStallHours": 6,
+          "metric": {
+            "type": "sqlite",
+            "db": "~/agents/news-scout/articles.db",
+            "query": "SELECT printf('%,d articles · %d today', count(*), sum(date(created_at) = date('now'))) FROM articles"
+          },
+          "notes": "Reads 40 feeds every five minutes, removes duplicates and stores the text for the other agents."
+        },
+        {
+          "id": "paper-reader",
+          "name": "Paper Reader",
+          "emoji": "📚",
+          "subtitle": "Summarises new papers every morning",
+          "type": "service",
+          "schedule": "periodic",
+          "expectHours": 26,
+          "launchLabel": "com.example.paper-reader",
+          "folder": "~/agents/paper-reader",
+          "log": "~/agents/paper-reader/run.log",
+          "metric": {
+            "type": "sqlite",
+            "db": "~/agents/paper-reader/papers.db",
+            "query": "SELECT count(*) || ' papers' FROM papers"
+          },
+          "notes": "Runs once a day. Healthy between runs, so it is shown as sleeping."
+        },
+        {
+          "id": "weekly-brief",
+          "name": "Weekly Brief",
+          "emoji": "🗞",
+          "subtitle": "Builds the Monday summary on demand",
+          "type": "script",
+          "folder": "~/agents/weekly-brief",
+          "run": "cd ~/agents/weekly-brief && ./build.sh",
+          "dependsOn": ["news-scout"]
+        }
+      ]
+    },
+    {
+      "title": "Support",
+      "agents": [
+        {
+          "id": "inbox-triage",
+          "name": "Inbox Triage",
+          "emoji": "📬",
+          "subtitle": "Sorts incoming mail by topic",
+          "type": "service",
+          "launchLabel": "com.example.inbox-triage",
+          "port": 4200,
+          "folder": "~/agents/inbox-triage",
+          "log": "~/agents/inbox-triage/logs/out.log",
+          "metric": { "type": "cmd", "cmd": "wc -l < ~/agents/inbox-triage/queue.txt" },
+          "notes": "Labels every new message and puts it in the right queue."
+        },
+        {
+          "id": "reply-drafter",
+          "name": "Reply Drafter",
+          "emoji": "✍️",
+          "subtitle": "Writes draft answers for review",
+          "type": "service",
+          "launchLabel": "com.example.reply-drafter",
+          "port": 4210,
+          "folder": "~/agents/reply-drafter",
+          "log": "~/agents/reply-drafter/logs/out.log",
+          "dependsOn": ["inbox-triage", "local-model"],
+          "notes": "Prepares drafts only. A person reads and sends every answer."
+        },
+        {
+          "id": "help-center",
+          "name": "Help Center",
+          "emoji": "🌐",
+          "subtitle": "Public site with the answers",
+          "type": "web",
+          "url": "https://example.com"
+        }
+      ]
+    },
+    {
+      "title": "Platform",
+      "agents": [
+        {
+          "id": "vector-store",
+          "name": "Vector Store",
+          "emoji": "🧮",
+          "subtitle": "Search index shared by all agents",
+          "type": "service",
+          "launchLabel": "com.example.vector-store",
+          "port": 4300,
+          "folder": "~/agents/vector-store",
+          "log": "~/agents/vector-store/server.log",
+          "metric": {
+            "type": "sqlite",
+            "db": "~/agents/vector-store/index.db",
+            "query": "SELECT printf('%,d vectors', count(*)) FROM vectors"
+          }
+        },
+        {
+          "id": "local-model",
+          "name": "Local Model Server",
+          "emoji": "🧠",
+          "subtitle": "Runs a small language model on this Mac",
+          "type": "service",
+          "launchLabel": "com.example.local-model",
+          "port": 4310,
+          "autoheal": true,
+          "log": "~/agents/local-model/server.log",
+          "metric": { "type": "cmd", "cmd": "curl -s http://localhost:4310/stats/requests" }
+        },
+        {
+          "id": "nightly-backup",
+          "name": "Nightly Backup",
+          "emoji": "💾",
+          "subtitle": "Copies agent data to an external disk",
+          "type": "service",
+          "schedule": "periodic",
+          "expectHours": 26,
+          "launchLabel": "com.example.nightly-backup",
+          "log": "~/agents/backup/backup.log",
+          "metric": { "type": "cmd", "cmd": "echo $(du -sh ~/agents/backup/data | cut -f1) stored" }
+        },
+        {
+          "id": "clipper",
+          "name": "Clipper Extension",
+          "emoji": "🧩",
+          "subtitle": "Saves web pages for News Scout",
+          "type": "extension",
+          "folder": "~/agents/clipper",
+          "dependsOn": ["news-scout"]
+        }
+      ]
+    }
+  ]
+}
